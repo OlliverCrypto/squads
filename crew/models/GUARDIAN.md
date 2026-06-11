@@ -169,28 +169,44 @@ function selectModelFor(agentRole, taskComplexity) {
 | **X-High** | code-review, architecture, medical, market | opus-4.6-thinking, gemini-3.1-pro-high | 🆓 | Decisões críticas, alto risco |
 | **Ultracode** | full-audit, deep-research | opus-4.6-thinking, gemini-3.1-pro-high | 🆓 | Workflows orquestrados, multi-agente |
 
+### Pool Duplo do Antigravity
+
+O antigravity proxy nos dá **DOIS pools independentes** — os modelos Gemini e Claude têm rate limits SEPARADOS:
+
+| Pool | Modelos | Rate Limits | Ideal para |
+|------|---------|-------------|-----------|
+| **Gemini (OAuth)** | gemini-3.1-pro-high, gemini-3.5-flash, gemini-2.5-flash-thinking, gemini-3-flash | 10 contas Google × ~60 req/min = ~600 req/min total | Contexto 2M, deep-research, data-scouting |
+| **Claude (Anthropic)** | claude-opus-4-6-thinking, claude-sonnet-4-6 | 10 contas Google × ~1 req/min = ~10 req/min | Reasoning profundo, code review |
+
+**Consequência prática:** Se o Opus rate-limitou, o Gemini Pro High pode estar disponível, e vice-versa. Isso dobra capacidade de tasks X-High/Ultracode.
+
 ### Estratégia de Custo-Zero
 
-**Todos os modelos são FREE.** Mas cada um tem rate limits diferentes:
-
-| Provedor | Rate Limit | Estratégia |
-|----------|-----------|------------|
-| **OpenCode** | Generoso | **Tier 1** — usar para tudo que não precisa de reasoning profundo |
-| **Google (direct)** | 60 req/min | **Tier 1** — usar para Gemini Flash tasks |
-| **Antigravity Proxy** | Rate limits por conta (agressivos) | **Tier 2** — reservar para tasks X-High/Ultracode |
-| **NVIDIA NIM** | ~100 req/min | **Tier 3** — usar para modelos gigantes (550B, 675B) |
-| **OpenRouter** | Variável (alguns 429) | **Tier 3** — último recurso |
+| Provedor | Limite | Estratégia |
+|----------|--------|------------|
+| **OpenCode** | Generoso | Tier 1 — tasks que não precisam de reasoning profundo |
+| **Google (direct)** | 60 req/min | Tier 1 — flash tasks direto |
+| **Antigravity Gemini** | ~600 req/min | Tier 2A — tasks de contexto grande, deep research |
+| **Antigravity Claude** | ~10 req/min | Tier 2B — tasks que EXIGEM Opus/Sonnet |
+| **NVIDIA NIM** | ~100 req/min | Tier 3 — modelos gigantes (550B, 675B) |
+| **OpenRouter** | Variável | Tier 4 — último recurso |
 
 ### Regra de Ouro
 
-> **Não use Claude Opus ou Gemini Pro High para perguntar que horas são.**
+> 70% Flash/DeepSeek → 20% Sonnet/Gemini Flash → 10% Opus/Gemini Pro
 > 
-> A cada 100 chamadas de API:
-> - 70 devem ir para modelos Flash/DeepSeek (low-medium effort)
-> - 20 para Sonnet/Big Pickle (high effort)
-> - 10 para Opus/Gemini Pro (x-high/ultracode)
->
-> Isso maximiza disponibilidade dos rate limits do antigravity.
+> Se o Opus estiver em rate limit, tente Gemini Pro High (pool independente!).
+> Se ambos falharem, NVIDIA NIM tem modelos 550B+ gratuitos.
+
+### Quando usar Gemini vs Claude (ambos do antigravity)
+
+| Cenário | Modelo | Razão |
+|---------|--------|-------|
+| Contexto > 100K tokens | gemini-3.1-pro-high | Gemini tem 2M de contexto nativo |
+| Raciocínio multi-etapa | claude-opus-4-6-thinking | Opus é superior em cadeias de reasoning |
+| Deep research multi-fontes | gemini-3.1-pro-high | Pode ingerir 20+ páginas de uma vez |
+| Code review crítico | claude-opus-4-6-thinking | Opus detecta bugs que Gemini perde |
+| Tasks rápidas e baratas | gemini-3.5-flash | Melhor custo-benefício |
 
 ---
 
@@ -218,17 +234,28 @@ function selectModelFor(agentRole, taskComplexity) {
 
 ## 6. Tratamento de Falhas
 
-### Cenário 1: Antigravity em rate limit
+### Cenário 1: Pool de modelos antigravity em rate limit
 
+**Sub-cenário 1A: Só Claude rate limitou, Gemini livre**
 ```
-Ação: Todas as tasks que usariam Opus/Sonnet
-       são redirecionadas para fallbacks:
-  - Opus → Nemotron-3-Ultra 550B (NVIDIA/OpenRouter)
-  - Sonnet → Big Pickle (OpenCode)
-  - Gemini Pro → Gemini 2.0 Flash (Google direct)
+Ação: Redirecionar tasks que usariam Opus/Sonnet:
+  - code-review → gemini-3.1-pro-high (2M contexto, bom para auditoria)
+  - architecture → gemini-3.1-pro-high (contexto grande para specs)
+  - medical-research → gemini-3.1-pro-high (2M para ler múltiplos papers)
+  - daily-coding → big-pickle (OpenCode) ou qwen3-coder (NVIDIA)
 
-Notificação: "⚠️ Antigravity rate limited. 
-              Modelos fallback ativados para perfis X, Y, Z."
+Notificação: "⚠️ Claude pool rate limited. Tasks redirecionadas para Gemini pool."
+```
+
+**Sub-cenário 1B: Ambos os pools (Gemini + Claude) rate limited**
+```
+Ação: Fallback total para Tier 3:
+  - Opus → Nemotron-3-Ultra 550B (NVIDIA/OpenRouter) ou Mistral Large 675B (NVIDIA)
+  - Sonnet → Big Pickle (OpenCode) ou Qwen3 Coder 480B (NVIDIA)
+  - Gemini Pro → Gemini 2.0 Flash (Google direct) ou Qwen3.5 397B (NVIDIA)
+
+Notificação: "🔴 Antigravity totalmente rate limited. 
+              Todos os fallbacks Tier 3 ativados."
 ```
 
 ### Cenário 2: OpenCode fora do ar

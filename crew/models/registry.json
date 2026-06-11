@@ -330,21 +330,31 @@
   "provider_priority": {
     "tiers": {
       "tier1_always_available": [
-        { "provider": "opencode", "models": 6, "reliability": "alta", "cost": "free" },
-        { "provider": "google", "models": 4, "reliability": "alta", "cost": "free" },
-        { "provider": "groq", "models": 4, "reliability": "alta", "cost": "free" }
+        { "provider": "opencode", "models": 6, "reliability": "alta", "cost": "free", "note": "DeepSeek V4 Flash, Big Pickle, Qwen3.6, MiMo, Nemotron" },
+        { "provider": "google", "models": 4, "reliability": "alta", "cost": "free", "note": "Gemini 2.0 Flash, Gemini 3.5 Flash via API key direta" },
+        { "provider": "groq", "models": 4, "reliability": "alta", "cost": "free", "note": "Llama 3.3 70B, Llama 3.1 8B, Gemma 2 9B" }
       ],
-      "tier2_antigravity": [
-        { "provider": "antigravity-proxy", "models": 4, "reliability": "média (rate limits)", "cost": "free", "note": "Opus + Sonnet + Gemini via Google OAuth" }
+      "tier2_antigravity_gemini": [
+        { "provider": "antigravity-proxy", "models": 8, "reliability": "média (rate limits por conta Google OAuth)", "cost": "free", "note": "10 contas Google com OAuth — rate limits independentes do tier Claude", "models_available": ["gemini-3.1-pro-high", "gemini-3.5-flash", "gemini-2.5-flash-thinking", "gemini-2.5-flash", "gemini-3-flash", "gemini-3.1-flash-lite", "gemini-pro-agent", "gemini-3.1-pro-low"] }
+      ],
+      "tier2_antigravity_claude": [
+        { "provider": "antigravity-proxy", "models": 2, "reliability": "média (rate limits por conta Anthropic)", "cost": "free", "note": "2 modelos Claude via 10 contas Google — rate limits separados do Gemini", "models_available": ["claude-opus-4-6-thinking", "claude-sonnet-4-6"] }
       ],
       "tier3_fallback": [
-        { "provider": "openrouter", "models": 27, "reliability": "média", "cost": "free" },
-        { "provider": "nvidia", "models": 57, "reliability": "média (precisa API key)", "cost": "free" },
-        { "provider": "huggingface", "models": 4, "reliability": "média", "cost": "free" }
+        { "provider": "openrouter", "models": 27, "reliability": "média", "cost": "free", "note": "Nemotron 3 Ultra 550B, Qwen3 Coder, Hermes 405B, Kimi K2.6" },
+        { "provider": "nvidia", "models": 57, "reliability": "média (precisa API key)", "cost": "free", "note": "Mistral Large 675B, Nemotron 550B, Qwen3.5 397B, Llama 4" },
+        { "provider": "huggingface", "models": 4, "reliability": "média", "cost": "free", "note": "DeepSeek R1, Llama 3.3 via Inference API" }
       ],
       "tier4_emergency": [
         { "provider": "openrouter/free", "models": 1, "reliability": "baixa", "cost": "free", "description": "Roteador free do OpenRouter — último recurso" }
       ]
+    },
+    "antigravity_rate_limit_strategy": {
+      "gemini_accounts": 10,
+      "claude_accounts": 10,
+      "separate_pools": true,
+      "strategy": "Os modelos Gemini e Claude do antigravity têm rate limits INDEPENDENTES entre si (Google OAuth vs Anthropic API Key). Isso significa que se o Opus estiver rate-limited, os modelos Gemini ainda podem estar disponíveis, e vice-versa. Distribuir chamadas entre os pools maximiza disponibilidade.",
+      "recommendation": "Priorizar Gemini 3.1 Pro High para tasks de contexto ultra-longo (2M tokens) e deixar Opus 4.6 Thinking para tasks que exigem reasoning profundo com contexto moderado."
     }
   },
   "guardian_policy": {

@@ -1,18 +1,19 @@
 🔔 **Revisão do Claude Opus Pendente**
 
-Quando os rate limits do antigravity resetarem (modelos devem ficar disponíveis ~09h-19h GMT-3), executar revisão adversária com Opus 4.6 Thinking.
+Quando os rate limits do antigravity resetarem, executar revisão adversária com Opus 4.6 Thinking.
 
 **O que revisar** (em ordem de prioridade):
 
 1. `docs/ARCHITECTURE.md` — Estrutura squad > agent > skill > script está otimizada?
-2. `crew/models/registry.json` — 14 task profiles, routing, fallbacks estão corretos?
-3. `crew/models/GUARDIAN.md` — Estratégia de guardian + cron + matriz de decisão?
-4. `crew/models/scripts/model-guardian.ps1` — Script de health check está bem estruturado?
-5. `crew/skills/_index.md` — Catálogo de skills por squad + pipeline de criação?
+2. `crew/models/registry.json` — 14 task profiles, routing, fallbacks?
+3. `crew/models/GUARDIAN.md` — Pool duplo Gemini+Claude + guardian cron?
+4. `crew/models/scripts/model-guardian.ps1` — Health check script?
+5. `crew/skills/_index.md` — Catálogo de skills + pipeline de criação?
 6. `crew/_index.md` — Mapa de 28 agentes em 5 squads?
+7. **Pool duplo (Gemini+Claude)** — A separação de rate limits entre Gemini OAuth e Claude Anthropic está bem explorada? Oportunidades?
 
 **Pipeline de revisão:**
-```
+```javascript
 sessions_spawn({
   model: "antigravity-proxy/claude-opus-4-6-thinking",
   taskName: "opus-architecture-review",
