@@ -1,0 +1,82 @@
+# 🧱 .gitignore — Bando Ecosystem
+
+# ============ CREDENCIAIS (NUNCA COMMITAR) ============
+.env
+**/.env
+*.key
+*.pem
+*credential*
+*token*
+*secret*
+
+# ============ CONFIG COM CREDENCIAIS ============
+openclaw.json
+**/openclaw.json
+multica.json
+**/multica.json
+
+# ============ LOGS ============
+*.log
+proxy-err.log
+proxy-out.log
+proxy-error.log
+proxy-output.log
+mcp-error.log
+mcp-output.log
+
+# ============ DADOS DE SESSÃO/EXECUÇÃO ============
+data/
+**/data/session-*.json
+**/data/*.json
+workflows/output/
+
+# ============ DEPENDÊNCIAS ============
+node_modules/
+**/node_modules/
+
+# ============ SISTEMA ============
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ============ ARQUIVOS TEMPORÁRIOS DE DEBUG ============
+fix_*
+fix-*
+check_*
+check-*
+debug_*
+debug-*
+analyze_*
+analyze-*
+find_*
+find-*
+inspect_*
+inspect-*
+count-*
+compare-*
+correct-*
+map-*
+msgs_*
+_*.js
+_*.ps1
+_*.py
+temp-*
+clean_export.json
+issues.json
+
+# ============ BACKUPS ============
+*.bak
+*.bak.*
+*.zip
+
+# ============ DADOS SENSÍVEIS ============
+crew/data/
+crew/improvements/
+crew/tasks/
+crew/quant-knowledge/
+memory/
+
+# ============ GIT ============
+.git/
