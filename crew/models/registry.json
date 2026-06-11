@@ -1,0 +1,361 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "updatedAt": "2026-06-11T00:50:00-03:00",
+    "author": "Robin (Orchestrator)",
+    "description": "Dynamic Model Routing Registry — maps task profiles to optimal models with fallbacks"
+  },
+  "profiles": {
+    "quick-answer": {
+      "description": "Perguntas rápidas, respostas curtas, sem raciocínio profundo",
+      "effort": "low",
+      "context_window": "pequeno (< 8K)",
+      "primary": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "provider": "opencode",
+        "reason": "Mais rápido disponível, latência < 2s",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "opencode/mimo-v2.5-free", "provider": "opencode", "cost": "free" },
+        { "model": "openrouter/qwen/qwen3-coder:free", "provider": "openrouter", "cost": "free" },
+        { "model": "groq/llama-3.1-8b-instant", "provider": "groq", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 1024,
+        "timeout_seconds": 15,
+        "retry_count": 1
+      },
+      "agents": ["Cronos", "Meta Agent"]
+    },
+    "format-code": {
+      "description": "Formatação de código, refatoração simples, linting",
+      "effort": "low",
+      "context_window": "médio (< 32K)",
+      "primary": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "provider": "opencode",
+        "reason": "Bom para formatação, contexto suficiente",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "openrouter/qwen/qwen3-coder:free", "provider": "openrouter", "cost": "free", "reason": "Coding specialist" },
+        { "model": "nvidia/qwen/qwen3-coder-480b-a35b-instruct", "provider": "nvidia", "cost": "free" },
+        { "model": "antigravity-proxy/claude-sonnet-4-6", "provider": "antigravity-proxy", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 4096,
+        "timeout_seconds": 30,
+        "retry_count": 2
+      },
+      "agents": ["Coder", "Refinement Engineer"]
+    },
+    "write-test": {
+      "description": "Escrita de testes unitários, integração, e2e",
+      "effort": "medium",
+      "context_window": "médio (< 64K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-sonnet-4-6",
+        "provider": "antigravity-proxy",
+        "reason": "Sonnet é excelente para gerar testes com cobertura",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "opencode/big-pickle", "provider": "opencode", "cost": "free" },
+        { "model": "openrouter/qwen/qwen3-coder:free", "provider": "openrouter", "cost": "free", "reason": "480B coder" },
+        { "model": "nvidia/qwen/qwen3-coder-480b-a35b-instruct", "provider": "nvidia", "cost": "free" },
+        { "model": "groq/llama-3.3-70b-versatile", "provider": "groq", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 8192,
+        "timeout_seconds": 60,
+        "retry_count": 2
+      },
+      "agents": ["Tester"]
+    },
+    "daily-coding": {
+      "description": "Codificação do dia a dia, features, bug fixes, manutenção",
+      "effort": "high",
+      "context_window": "médio (< 64K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-sonnet-4-6",
+        "provider": "antigravity-proxy",
+        "reason": "Sonnet 4.6 — melhor equilíbrio custo/qualidade para código",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "opencode/big-pickle", "provider": "opencode", "cost": "free" },
+        { "model": "openrouter/qwen/qwen3-coder:free", "provider": "openrouter", "cost": "free", "reason": "Coding specialist 480B" },
+        { "model": "nvidia/qwen/qwen3-coder-480b-a35b-instruct", "provider": "nvidia", "cost": "free" },
+        { "model": "groq/llama-3.3-70b-versatile", "provider": "groq", "cost": "free" },
+        { "model": "huggingface/meta-llama/Llama-3.3-70B-Instruct-Turbo", "provider": "huggingface", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 16384,
+        "timeout_seconds": 120,
+        "retry_count": 2
+      },
+      "agents": ["Coder", "Solution Scout", "Software Researcher"]
+    },
+    "code-review": {
+      "description": "Revisão de código, find bugs, segurança, boas práticas",
+      "effort": "xhigh",
+      "context_window": "grande (< 100K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-opus-4-6-thinking",
+        "provider": "antigravity-proxy",
+        "reason": "Opus 4.6 Thinking — melhor detecção de bugs e vulnerabilidades",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/claude-sonnet-4-6", "provider": "antigravity-proxy", "cost": "free" },
+        { "model": "opencode/nemotron-3-super-free", "provider": "opencode", "cost": "free", "reason": "120B reasoning" },
+        { "model": "nvidia/nvidia/nemotron-3-super-120b-a12b", "provider": "nvidia", "cost": "free" },
+        { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter", "cost": "free", "reason": "550B" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 32768,
+        "timeout_seconds": 180,
+        "retry_count": 3
+      },
+      "agents": ["Code Reviewer", "Tech Lead"]
+    },
+    "complex-architecture": {
+      "description": "Arquitetura de software, design patterns, decisões estruturais",
+      "effort": "xhigh",
+      "context_window": "grande (< 128K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-opus-4-6-thinking",
+        "provider": "antigravity-proxy",
+        "reason": "Opus 4.6 Thinking — raciocínio arquitetural mais profundo",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/gemini-3.1-pro-high", "provider": "antigravity-proxy", "cost": "free", "reason": "Contexto 2M, excelente para visão sistêmica" },
+        { "model": "antigravity-proxy/claude-sonnet-4-6", "provider": "antigravity-proxy", "cost": "free" },
+        { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter", "cost": "free", "reason": "550B — capacidade massiva" },
+        { "model": "nvidia/nvidia/nemotron-3-super-120b-a12b", "provider": "nvidia", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 65536,
+        "timeout_seconds": 300,
+        "retry_count": 3
+      },
+      "agents": ["Tech Lead", "Planner", "Robin"]
+    },
+    "full-codebase-audit": {
+      "description": "Auditoria completa de codebase, migração, refatoração massiva",
+      "effort": "ultracode",
+      "context_window": "máximo (< 256K)",
+      "mode": "dynamic",
+      "primary": {
+        "model": "antigravity-proxy/claude-opus-4-6-thinking",
+        "provider": "antigravity-proxy",
+        "reason": "Opus 4.6 com dynamic workflow — o único capaz de audit completa",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/gemini-3.1-pro-high", "provider": "antigravity-proxy", "cost": "free", "reason": "Contexto 2M tokens — essencial para codebase grande" },
+        { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter", "cost": "free", "reason": "550B massivo" },
+        { "model": "nvidia/mistralai/mistral-large-3-675b-instruct-2512", "provider": "nvidia", "cost": "free", "reason": "675B — maior disponível" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 131072,
+        "timeout_seconds": 600,
+        "retry_count": 3,
+        "require_dynamic_workflow": true
+      },
+      "agents": ["Tech Lead", "Code Reviewer", "Robin"]
+    },
+    "medical-research": {
+      "description": "Pesquisa médica, análise de artigos, protocolos de saúde",
+      "effort": "xhigh",
+      "context_window": "grande (< 100K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-opus-4-6-thinking",
+        "provider": "antigravity-proxy",
+        "reason": "Opus 4.6 — precisão factual em contexto médico",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/claude-sonnet-4-6", "provider": "antigravity-proxy", "cost": "free" },
+        { "model": "antigravity-proxy/gemini-3.1-pro-high", "provider": "antigravity-proxy", "cost": "free", "reason": "Contexto 2M para revisão de múltiplos artigos" },
+        { "model": "nvidia/nvidia/nemotron-3-super-120b-a12b", "provider": "nvidia", "cost": "free", "reason": "120B reasoning" },
+        { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter", "cost": "free", "reason": "550B massivo" },
+        { "model": "groq/llama-3.3-70b-versatile", "provider": "groq", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 32768,
+        "timeout_seconds": 180,
+        "retry_count": 3
+      },
+      "agents": ["Dr. Chopper", "Research Analyst", "Bio-Hacker Lead"]
+    },
+    "market-analysis": {
+      "description": "Análise de mercado, trading, valuation, tokenomics",
+      "effort": "xhigh",
+      "context_window": "grande (< 128K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-opus-4-6-thinking",
+        "provider": "antigravity-proxy",
+        "reason": "Opus 4.6 Thinking — raciocínio financeiro profundo",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/claude-sonnet-4-6", "provider": "antigravity-proxy", "cost": "free" },
+        { "model": "nvidia/mistralai/mistral-large-3-675b-instruct-2512", "provider": "nvidia", "cost": "free", "reason": "675B — o maior para análise financeira" },
+        { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter", "cost": "free", "reason": "550B" },
+        { "model": "nvidia/qwenai/qwen3.5-397b-a17b", "provider": "nvidia", "cost": "free", "reason": "397B" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 65536,
+        "timeout_seconds": 300,
+        "retry_count": 3
+      },
+      "agents": ["Stormer", "Strategy Lab", "Risk Sentinel", "Knowledge Vault"]
+    },
+    "data-scouting": {
+      "description": "Coleta de dados, parsing, scraping, classificação",
+      "effort": "medium",
+      "context_window": "médio (< 64K)",
+      "primary": {
+        "model": "antigravity-proxy/gemini-3.5-flash",
+        "provider": "antigravity-proxy",
+        "reason": "Flash — rápido, barato, bom para parsing",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "opencode/deepseek-v4-flash-free", "provider": "opencode", "cost": "free" },
+        { "model": "google/gemini-2.0-flash", "provider": "google", "cost": "free" },
+        { "model": "openrouter/deepseek/deepseek-chat:free", "provider": "openrouter", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 16384,
+        "timeout_seconds": 60,
+        "retry_count": 2
+      },
+      "agents": ["Data Scout"]
+    },
+    "deep-research": {
+      "description": "Pesquisa profunda multi-fontes, cross-check, relatório citado",
+      "effort": "ultracode",
+      "context_window": "máximo (< 256K)",
+      "mode": "dynamic",
+      "primary": {
+        "model": "antigravity-proxy/gemini-3.1-pro-high",
+        "provider": "antigravity-proxy",
+        "reason": "Gemini 3.1 Pro High — contexto 2M tokens e raciocínio multi-fontes superior",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/claude-opus-4-6-thinking", "provider": "antigravity-proxy", "cost": "free", "reason": "Melhor para síntese" },
+        { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter", "cost": "free", "reason": "550B massivo" },
+        { "model": "nvidia/nvidia/nemotron-3-super-120b-a12b", "provider": "nvidia", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 131072,
+        "timeout_seconds": 600,
+        "retry_count": 3,
+        "require_dynamic_workflow": true
+      },
+      "agents": ["Research Analyst", "Knowledge Vault", "Robin"]
+    },
+    "coordination": {
+      "description": "Orquestração de agentes, workflows, tomada de decisão executiva",
+      "effort": "high",
+      "context_window": "grande (< 128K)",
+      "primary": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "provider": "opencode",
+        "reason": "Robin usa este modelo — já otimizado para orquestração",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/claude-sonnet-4-6", "provider": "antigravity-proxy", "cost": "free", "reason": "Quando precisar de raciocínio mais profundo" },
+        { "model": "opencode/big-pickle", "provider": "opencode", "cost": "free" },
+        { "model": "openrouter/qwen/qwen3-coder:free", "provider": "openrouter", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 65536,
+        "timeout_seconds": 120,
+        "retry_count": 2
+      },
+      "agents": ["Robin", "Cronos"]
+    },
+    "creative": {
+      "description": "Criação de conteúdo, campanhas, brainstorming criativo",
+      "effort": "medium",
+      "context_window": "médio (< 64K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-sonnet-4-6",
+        "provider": "antigravity-proxy",
+        "reason": "Sonnet 4.6 — melhor equilíbrio criatividade/precisão",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/gemini-3.5-flash", "provider": "antigravity-proxy", "cost": "free", "reason": "Bom para variações criativas" },
+        { "model": "openrouter/moonshotai/kimi-k2.6:free", "provider": "openrouter", "cost": "free", "reason": "Criatividade divergente" },
+        { "model": "google/gemini-3.5-flash", "provider": "google", "cost": "free" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 16384,
+        "timeout_seconds": 60,
+        "retry_count": 2
+      },
+      "agents": ["Creative Refinement", "Content Reviewer", "Campaign Planner", "Market Researcher"]
+    },
+    "biohacking": {
+      "description": "Análise de biohacking, otimização de stack, longevidade",
+      "effort": "xhigh",
+      "context_window": "grande (< 100K)",
+      "primary": {
+        "model": "antigravity-proxy/claude-opus-4-6-thinking",
+        "provider": "antigravity-proxy",
+        "reason": "Opus 4.6 — precisão em protocolos complexos com múltiplas variáveis",
+        "cost": "free"
+      },
+      "fallbacks_ordered": [
+        { "model": "antigravity-proxy/gemini-3.1-pro-high", "provider": "antigravity-proxy", "cost": "free", "reason": "Contexto 2M para revisão de múltiplos papers" },
+        { "model": "antigravity-proxy/claude-sonnet-4-6", "provider": "antigravity-proxy", "cost": "free" },
+        { "model": "nvidia/nvidia/nemotron-3-super-120b-a12b", "provider": "nvidia", "cost": "free", "reason": "120B para reasoning profundo" }
+      ],
+      "guardian_rules": {
+        "max_tokens_per_call": 32768,
+        "timeout_seconds": 180,
+        "retry_count": 3
+      },
+      "agents": ["Bio-Hacker Lead", "Longevity Researcher", "Neuro Architect", "Metabolic Engineer", "Epigenetics Analyst", "Stack Integrator"]
+    }
+  },
+  "provider_priority": {
+    "tiers": {
+      "tier1_always_available": [
+        { "provider": "opencode", "models": 6, "reliability": "alta", "cost": "free" },
+        { "provider": "google", "models": 4, "reliability": "alta", "cost": "free" },
+        { "provider": "groq", "models": 4, "reliability": "alta", "cost": "free" }
+      ],
+      "tier2_antigravity": [
+        { "provider": "antigravity-proxy", "models": 4, "reliability": "média (rate limits)", "cost": "free", "note": "Opus + Sonnet + Gemini via Google OAuth" }
+      ],
+      "tier3_fallback": [
+        { "provider": "openrouter", "models": 27, "reliability": "média", "cost": "free" },
+        { "provider": "nvidia", "models": 57, "reliability": "média (precisa API key)", "cost": "free" },
+        { "provider": "huggingface", "models": 4, "reliability": "média", "cost": "free" }
+      ],
+      "tier4_emergency": [
+        { "provider": "openrouter/free", "models": 1, "reliability": "baixa", "cost": "free", "description": "Roteador free do OpenRouter — último recurso" }
+      ]
+    }
+  },
+  "guardian_policy": {
+    "check_interval_seconds": 1800,
+    "failure_threshold": 3,
+    "cooldown_seconds": 120,
+    "backoff_multiplier": 2,
+    "max_cooldown_seconds": 3600,
+    "escalation_channel": "telegram",
+    "escalation_target": "908406251",
+    "auto_downgrade_on_failure": true,
+    "report_on_change": true
+  }
+}
