@@ -1,0 +1,29 @@
+{
+  "id": "deep-research-poc",
+  "name": "PoC: Workflow Patterns no OpenClaw",
+  "description": "Valida como os 6 patterns de dynamic workflow se adaptam ao nosso stack OpenClaw + MultiCA",
+  "topic": "Adaptação de Dynamic Workflow Patterns para OpenClaw + MultiCA",
+  "createdAt": "2026-06-10",
+  "phases": [
+    {
+      "name": "Research Angles",
+      "pattern": "fan-out-and-synthesize",
+      "agents": [
+        {
+          "task": "[WORKFLOW] Você é o agente de pesquisa ÂNGULO 1. Analise como o padrão 'fan-out-and-synthesize' (dividir trabalho em N subagentes paralelos, juntar resultados) pode ser implementado com sessions_spawn do OpenClaw. Responda: 1. Como sessions_spawn mapeia para subagent() do Claude Code? 2. Quais as limitações (limite de concorrência, timeout)? 3. Como coletar resultados sem poluir o contexto principal? 4. Exemplo de código real usando nosso workspace.",
+          "taskName": "deep-research-poc-angle-1"
+        },
+        {
+          "task": "[WORKFLOW] Você é o agente de pesquisa ÂNGULO 2. Analise como o padrão 'adversarial verification' (produtor + revisor independente) pode ser implementado no OpenClaw. Responda: 1. Como garantir que o revisor NÃO veja o resultado do produtor como 'verdade'? 2. Como estruturar o rubric de verificação? 3. Como usar sessions_spawn para produtor vs revisor? 4. Como incorporar o feedback do revisor no resultado final? 5. Exemplo prático para o Bando (ex: revisão de análise hormonal).",
+          "taskName": "deep-research-poc-angle-2"
+        },
+        {
+          "task": "[WORKFLOW] Você é o agente de pesquisa ÂNGULO 3. Analise como os padrões 'tournament', 'generate-and-filter' e 'loop-until-done' podem ser implementados no OpenClaw + MultiCA. Responda: 1. Tournament: como usar sessions_spawn para N agentes competindo + juíz comparando pairwise? 2. Generate-and-filter: como gerar N opções e filtrar as melhores? 3. Loop-until-done: como detectar condição de parada? 4. Como esses patterns escalam para MultiCA (squads orquestrados via API)? 5. Exemplos de uso no Bando (ranking de prioridades, brainstorm de soluções, auditoria de código).",
+          "taskName": "deep-research-poc-angle-3"
+        }
+      ],
+      "synthesize": true,
+      "synthesizeInstruction": "Combine os 3 relatórios em UM documento coeso. Estrutura: (1) Resumo executivo — o que cada padrão oferece (2) Comparação OpenClaw vs Claude Code (3) Mapa de implementação prática (4) Recomendações para o Bando. Salve como workflows/output/poc-synthesis.md."
+    }
+  ]
+}
